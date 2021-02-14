@@ -93,7 +93,7 @@ export class AppController {
             <WalletStateResponseItem>{
               cryptoSymbol: state.cryptoSymbol,
               amountCrypto: state.amountCrypto,
-              assets: Array.from(state.assets),
+              assets: Array.from(state.assets).filter((a) => a[1].amount),
               profitPerYear: Array.from(state.profitPerYear),
             },
         ),
