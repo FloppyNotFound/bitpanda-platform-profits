@@ -6,9 +6,9 @@ import { Crypto } from './models/crypto.interface';
 @Injectable()
 export class ProfitService {
   getProfits(trades: Trade[]): WalletState {
-    const profitsPerYear = new Map<number, number>();
+    const profitPerYear = new Map<number, number>();
 
-    const assets = new Map<number, Crypto>();
+    let assets = new Map<number, Crypto>();
 
     for (let i = trades.length - 1; i >= 0; i--) {
       const trade = trades[i];
@@ -28,6 +28,10 @@ export class ProfitService {
       } else if (trade.attributes.type === 'sell') {
         let amountCryptosToSell = amountCrypto;
         assets.forEach((a) => {
+          if (!amountCryptosToSell || !a.amount) {
+            return;
+          }
+
           // TODO: check if needs to be taxed (< 1 year)
           const amountAvailableOfThisDate = a.amount;
 
@@ -41,21 +45,17 @@ export class ProfitService {
           // TODO: correct price?
           const pricePerCoinOnTimeOfBuy = a.priceFiat / a.amount;
 
-          const profitOfYear = profitsPerYear.get(yearOfTrade) ?? 0;
+          const profitOfYear = profitPerYear.get(yearOfTrade) ?? 0;
           const profit =
             (profitOfYear * 100 +
               amountOfThisCoinDateToSell * pricePerCoin * 100 -
               amountOfThisCoinDateToSell * pricePerCoinOnTimeOfBuy * 100) /
             100;
 
-          profitsPerYear.set(yearOfTrade, profit);
+          profitPerYear.set(yearOfTrade, profit);
 
           a.amount -= amountOfThisCoinDateToSell;
           amountCryptosToSell -= amountOfThisCoinDateToSell;
-
-          if (areEnoughCoinsToSellAvailable) {
-            return;
-          }
         });
       }
     }
@@ -66,8 +66,8 @@ export class ProfitService {
     return <WalletState>{
       cryptoId: 1,
       amountCrypto: as.map((d) => d.amount).reduce((prev, cur) => prev + cur),
-      profitPerYear: profitsPerYear,
-      assets: assets,
+      profitPerYear,
+      assets,
     };
   }
 }
