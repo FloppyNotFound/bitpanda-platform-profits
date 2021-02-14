@@ -28,6 +28,7 @@ export class ProfitService {
         assets.set(Number(trade.attributes.time.unix), <Crypto>{
           amount: amountCrypto,
           priceFiat: amountFiat,
+          priceFiatPerCoin: amountFiat / amountCrypto,
         });
       } else if (trade.attributes.type === 'sell') {
         let amountCryptosToSell = amountCrypto;
