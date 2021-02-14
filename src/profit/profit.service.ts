@@ -40,12 +40,7 @@ export class ProfitService {
             return;
           }
 
-          // Check if needs to be taxed (< 1 year)
           const amountAvailableOfThisDate = a.amount;
-          const buyDate = new Date(key * 1000);
-          const isOlderThanOneYear = dayjs(buyDate).isBefore(
-            dayjs(tradeDate).add(-1, 'year'),
-          );
 
           const areEnoughCoinsToSellAvailable =
             amountCryptosToSell <= amountAvailableOfThisDate;
@@ -56,17 +51,25 @@ export class ProfitService {
 
           const pricePerCoinOnTimeOfBuy = a.priceFiat / a.amount;
 
-          const sellPrice = amountOfThisCoinDateToSell * pricePerCoin * 100;
-          const buyPrice =
-            amountOfThisCoinDateToSell * pricePerCoinOnTimeOfBuy * 100;
+          const sellPrice = amountOfThisCoinDateToSell * pricePerCoin;
+          const buyPrice = amountOfThisCoinDateToSell * pricePerCoinOnTimeOfBuy;
 
-          const profitOfYear = profitPerYear.get(yearOfTrade) ?? 0;
-          const profit = (profitOfYear * 100 + sellPrice - buyPrice) / 100;
+          const profit = this.getProfit(
+            profitPerYear,
+            yearOfTrade,
+            sellPrice,
+            buyPrice,
+          );
           profitPerYear.set(yearOfTrade, profit);
 
-          const taxOfYear = taxablePerYear.get(yearOfTrade) ?? 0;
-          const tax = (taxOfYear * 100 + sellPrice - buyPrice) / 100;
-          if (!isOlderThanOneYear) {
+          if (!this.checkIsOlderThanOneYear(key, tradeDate)) {
+            const tax = this.getProfit(
+              taxablePerYear,
+              yearOfTrade,
+              sellPrice,
+              buyPrice,
+            );
+
             taxablePerYear.set(yearOfTrade, tax);
           }
 
@@ -88,5 +91,23 @@ export class ProfitService {
       taxablePerYear,
       assets,
     };
+  }
+
+  private getProfit(
+    profitPerYear: Map<number, number>,
+    yearOfTrade: number,
+    sellPrice: number,
+    buyPrice: number,
+  ) {
+    const profitOfYear = profitPerYear.get(yearOfTrade) ?? 0;
+    const profit =
+      (profitOfYear * 100 + sellPrice * 100 - buyPrice * 100) / 100;
+    return profit;
+  }
+
+  private checkIsOlderThanOneYear(unixBuyTime: number, tradeDate: Date) {
+    const buyDate = new Date(unixBuyTime * 1000);
+
+    return dayjs(buyDate).isBefore(dayjs(tradeDate).add(-1, 'year'));
   }
 }
