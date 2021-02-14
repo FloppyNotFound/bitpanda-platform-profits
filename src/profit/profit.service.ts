@@ -8,7 +8,7 @@ export class ProfitService {
   getProfits(trades: Trade[]): WalletState {
     const profitPerYear = new Map<number, number>();
 
-    let assets = new Map<number, Crypto>();
+    const assets = new Map<number, Crypto>();
 
     for (let i = trades.length - 1; i >= 0; i--) {
       const trade = trades[i];
