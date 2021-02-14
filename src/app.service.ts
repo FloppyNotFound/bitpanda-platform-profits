@@ -59,4 +59,23 @@ export class AppService {
       });
     return profitsPerYear;
   }
+
+  getTaxableForYears(
+    responseItems: WalletStateResponseItem[],
+  ): Map<number, number> {
+    const profitsPerYear = new Map<number, number>();
+
+    responseItems
+      .map((res) => res.taxablePerYear)
+      .forEach((profit) => {
+        profit.forEach((p) => {
+          const prevVal = profitsPerYear.has(p[0])
+            ? profitsPerYear.get(p[0])
+            : 0;
+
+          profitsPerYear.set(p[0], prevVal + p[1]);
+        });
+      });
+    return profitsPerYear;
+  }
 }

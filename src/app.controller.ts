@@ -95,6 +95,7 @@ export class AppController {
               amountCrypto: state.amountCrypto,
               assets: Array.from(state.assets).filter((a) => a[1].amount),
               profitPerYear: Array.from(state.profitPerYear),
+              taxablePerYear: Array.from(state.taxablePerYear),
             },
         ),
       ),
@@ -103,9 +104,14 @@ export class AppController {
           responseItems,
         );
 
+        const taxablesPerYear = this._appService.getTaxableForYears(
+          responseItems,
+        );
+
         return <WalletStateResponse>{
           items: responseItems,
-          profitsPerYear: Array.from(profitsPerYear),
+          profitPerYear: Array.from(profitsPerYear),
+          taxablePerYear: Array.from(taxablesPerYear),
         };
       }),
     );

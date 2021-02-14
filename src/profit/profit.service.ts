@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Trade } from '../models/trades.interface';
 import { WalletState } from './models/wallet-state.interface';
 import { Crypto } from './models/crypto.interface';
+import * as dayjs from 'dayjs';
 
 @Injectable()
 export class ProfitService {
@@ -11,11 +12,13 @@ export class ProfitService {
     }
 
     const profitPerYear = new Map<number, number>();
+    const taxablePerYear = new Map<number, number>();
 
     const assets = new Map<number, Crypto>();
 
     for (let i = trades.length - 1; i >= 0; i--) {
       const trade = trades[i];
+      const tradeDate = new Date(Number(trade.attributes.time.unix) * 1000);
       const yearOfTrade = new Date(
         Number(trade.attributes.time.unix) * 1000,
       ).getFullYear();
@@ -32,13 +35,17 @@ export class ProfitService {
         });
       } else if (trade.attributes.type === 'sell') {
         let amountCryptosToSell = amountCrypto;
-        assets.forEach((a) => {
+        assets.forEach((a, key) => {
           if (!amountCryptosToSell || !a.amount) {
             return;
           }
 
-          // TODO: check if needs to be taxed (< 1 year)
+          // Check if needs to be taxed (< 1 year)
           const amountAvailableOfThisDate = a.amount;
+          const buyDate = new Date(key * 1000);
+          const isOlderThanOneYear = dayjs(buyDate).isBefore(
+            dayjs(tradeDate).add(-1, 'year'),
+          );
 
           const areEnoughCoinsToSellAvailable =
             amountCryptosToSell <= amountAvailableOfThisDate;
@@ -47,17 +54,21 @@ export class ProfitService {
             ? amountCryptosToSell
             : amountAvailableOfThisDate;
 
-          // TODO: correct price?
           const pricePerCoinOnTimeOfBuy = a.priceFiat / a.amount;
 
-          const profitOfYear = profitPerYear.get(yearOfTrade) ?? 0;
-          const profit =
-            (profitOfYear * 100 +
-              amountOfThisCoinDateToSell * pricePerCoin * 100 -
-              amountOfThisCoinDateToSell * pricePerCoinOnTimeOfBuy * 100) /
-            100;
+          const sellPrice = amountOfThisCoinDateToSell * pricePerCoin * 100;
+          const buyPrice =
+            amountOfThisCoinDateToSell * pricePerCoinOnTimeOfBuy * 100;
 
+          const profitOfYear = profitPerYear.get(yearOfTrade) ?? 0;
+          const profit = (profitOfYear * 100 + sellPrice - buyPrice) / 100;
           profitPerYear.set(yearOfTrade, profit);
+
+          const taxOfYear = taxablePerYear.get(yearOfTrade) ?? 0;
+          const tax = (taxOfYear * 100 + sellPrice - buyPrice) / 100;
+          if (!isOlderThanOneYear) {
+            taxablePerYear.set(yearOfTrade, tax);
+          }
 
           a.amount -= amountOfThisCoinDateToSell;
           amountCryptosToSell -= amountOfThisCoinDateToSell;
@@ -67,16 +78,14 @@ export class ProfitService {
       }
     }
 
-    const as = Array.from(assets.values());
-
-    // return profit / 100;
     return <WalletState>{
       cryptoId: Number(trades[0].attributes.cryptocoin_id),
       cryptoSymbol,
-      amountCrypto: as
+      amountCrypto: Array.from(assets.values())
         .map((d) => d.amount)
         .reduce((prev, cur) => prev + cur, 0),
       profitPerYear,
+      taxablePerYear,
       assets,
     };
   }

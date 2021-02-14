@@ -5,4 +5,5 @@ export interface WalletStateResponseItem {
   amountCrypto: number;
   assets: [number, Crypto][];
   profitPerYear: [number, number][];
+  taxablePerYear: [number, number][];
 }

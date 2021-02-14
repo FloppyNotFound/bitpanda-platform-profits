@@ -6,4 +6,5 @@ export interface WalletState {
   amountCrypto: number;
   assets: Map<number, Crypto>;
   profitPerYear: Map<number, number>;
+  taxablePerYear: Map<number, number>;
 }
