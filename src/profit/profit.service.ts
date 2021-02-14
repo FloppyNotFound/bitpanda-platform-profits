@@ -61,6 +61,8 @@ export class ProfitService {
           a.amount -= amountOfThisCoinDateToSell;
           amountCryptosToSell -= amountOfThisCoinDateToSell;
         });
+      } else {
+        throw new Error('Unknown trade type ' + trade.attributes.type);
       }
     }
 
