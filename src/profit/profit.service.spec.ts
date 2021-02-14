@@ -147,4 +147,19 @@ describe('ProfitService', () => {
     expect(result.assets.get(1611935043).amount).toBe(0);
     expect(result.assets.get(1611935044).amount).toBe(0);
   });
+
+  it('should return profits of two buys and two sells of different years', () => {
+    const trades: Trade[] = [
+      generateTrade('sell', 1, 100, 400, 1650000000),
+      generateTrade('sell', 1, 100, 500, 1611935045),
+      generateTrade('buy', 1, 100, 200, 1611935044),
+      generateTrade('buy', 1, 100, 100, 1611935043),
+    ];
+
+    const result = service.getProfits(trades);
+
+    expect(result.amountCrypto).toBe(0);
+    expect(result.profitPerYear.get(2021)).toBe(400);
+    expect(result.profitPerYear.get(2022)).toBe(200);
+  });
 });
