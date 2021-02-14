@@ -66,10 +66,7 @@ export class AppController {
         this._appService.getTrades(tradesUrl, httpHeaders).pipe(
           map((tradesResponse) => ({
             wallets: this.filterWalletsInUse(walletResponse, tradesResponse),
-            trades:
-              tradesResponse.data /* .filter(
-              (d) => d.attributes.cryptocoin_id === '38',
-            ) */,
+            trades: tradesResponse.data,
           })),
         ),
       ),
@@ -80,7 +77,10 @@ export class AppController {
             (t) => t.attributes.wallet_id === w.id,
           );
 
-          const profits = this._profitService.getProfits(tradesOfWallet);
+          const profits = this._profitService.getProfits(
+            tradesOfWallet,
+            w.attributes.cryptocoin_symbol,
+          );
 
           walletStates.push(profits);
         });
@@ -91,7 +91,7 @@ export class AppController {
         walletState.map(
           (state) =>
             <WalletStateResponseItem>{
-              cryptoId: state.cryptoId,
+              cryptoSymbol: state.cryptoSymbol,
               amountCrypto: state.amountCrypto,
               assets: Array.from(state.assets),
               profitPerYear: Array.from(state.profitPerYear),

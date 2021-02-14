@@ -98,7 +98,7 @@ describe('ProfitService', () => {
       generateTrade('buy', 1, 100, 200, 1611935043),
     ];
 
-    const result = service.getProfits(trades);
+    const result = service.getProfits(trades, '');
 
     expect(result.amountCrypto).toBe(0);
     expect(result.profitPerYear.get(2021)).toBe(200);
@@ -111,7 +111,7 @@ describe('ProfitService', () => {
       generateTrade('buy', 1, 100, 100, 1611935043),
     ];
 
-    const result = service.getProfits(trades);
+    const result = service.getProfits(trades, '');
 
     expect(result.amountCrypto).toBe(0);
     expect(result.profitPerYear.get(2021)).toBe(200);
@@ -124,7 +124,7 @@ describe('ProfitService', () => {
       generateTrade('buy', 1, 100, 100, 1611935043),
     ];
 
-    const result = service.getProfits(trades);
+    const result = service.getProfits(trades, '');
 
     expect(result.amountCrypto).toBe(100);
     expect(result.profitPerYear.get(2021)).toBe(400);
@@ -140,7 +140,7 @@ describe('ProfitService', () => {
       generateTrade('buy', 1, 100, 100, 1611935043),
     ];
 
-    const result = service.getProfits(trades);
+    const result = service.getProfits(trades, '');
 
     expect(result.amountCrypto).toBe(0);
     expect(result.profitPerYear.get(2021)).toBe(600);
@@ -156,7 +156,7 @@ describe('ProfitService', () => {
       generateTrade('buy', 1, 100, 100, 1611935043),
     ];
 
-    const result = service.getProfits(trades);
+    const result = service.getProfits(trades, '');
 
     expect(result.amountCrypto).toBe(0);
     expect(result.profitPerYear.get(2021)).toBe(400);
