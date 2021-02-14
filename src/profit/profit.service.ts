@@ -1,0 +1,74 @@
+import { Injectable } from '@nestjs/common';
+import { Console } from 'console';
+import { Trade } from '../models/trades.interface';
+import { WalletState } from './models/wallet-state.interface';
+
+interface Crypto {
+  amount: number;
+  priceFiat: number;
+}
+
+@Injectable()
+export class ProfitService {
+  getProfits(trades: Trade[]): WalletState {
+    const profitsPerYear = new Map<number, number>();
+
+    const assets = new Map<string, Crypto>();
+
+    for (let i = trades.length - 1; i >= 0; i--) {
+      const trade = trades[i];
+
+      const amountCrypto = Number(trade.attributes.amount_cryptocoin);
+      const amountFiat = Number(trade.attributes.amount_fiat);
+      const pricePerCoin = amountFiat / amountCrypto;
+
+      if (trade.attributes.type === 'buy') {
+        assets.set(trade.attributes.time.unix, <Crypto>{
+          amount: amountCrypto,
+          priceFiat: amountFiat,
+        });
+      } else if (trade.attributes.type === 'sell') {
+        let amountCryptosToSell = amountCrypto;
+        assets.forEach((a) => {
+          // TODO: check if needs to be taxed (< 1 year)
+          const amountAvailableOfThisDate = a.amount;
+
+          const areEnoughCoinsToSellAvailable =
+            amountCryptosToSell <= amountAvailableOfThisDate;
+
+          const amountOfThisCoinDateToSell = areEnoughCoinsToSellAvailable
+            ? amountCryptosToSell
+            : amountAvailableOfThisDate;
+
+          // TODO: correct price?
+          const pricePerCoinOnTimeOfBuy = a.priceFiat / a.amount;
+
+          const profitOfYear = profitsPerYear.get(2020) ?? 0;
+          const profit =
+            (profitOfYear * 100 +
+              amountOfThisCoinDateToSell * pricePerCoin * 100 -
+              amountOfThisCoinDateToSell * pricePerCoinOnTimeOfBuy * 100) /
+            100;
+
+          profitsPerYear.set(2020, profit);
+
+          a.amount -= amountOfThisCoinDateToSell;
+          amountCryptosToSell -= amountOfThisCoinDateToSell;
+
+          if (areEnoughCoinsToSellAvailable) {
+            return;
+          }
+        });
+      }
+    }
+
+    const as = Array.from(assets.values());
+
+    // return profit / 100;
+    return <WalletState>{
+      cryptoId: 1,
+      amountCrypto: as.map((d) => d.amount).reduce((prev, cur) => prev + cur),
+      profitPerYear: profitsPerYear,
+    };
+  }
+}

@@ -59,7 +59,9 @@ export class AppController {
         this._appService.getTrades(tradesUrl, httpHeaders).pipe(
           map((tradesResponse) => ({
             wallets: this.filterWalletsInUse(walletResponse, tradesResponse),
-            trades: tradesResponse.data,
+            trades: tradesResponse.data.filter(
+              (d) => d.attributes.cryptocoin_id === '38',
+            ),
           })),
         ),
       ),
