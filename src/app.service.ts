@@ -4,6 +4,7 @@ import { map, switchMap, tap } from 'rxjs/operators';
 import { AuthHeader } from './models/auth-header.interface';
 import { TradesResponse } from './models/trades.interface';
 import { WalletResponse } from './models/wallet.interface';
+import { WalletStateResponseItem } from './profit/models/wallet-state-response-item.interface';
 
 @Injectable()
 export class AppService {
@@ -38,5 +39,24 @@ export class AppService {
         return of(trades);
       }),
     );
+  }
+
+  getProfitsForYears(
+    responseItems: WalletStateResponseItem[],
+  ): Map<number, number> {
+    const profitsPerYear = new Map<number, number>();
+
+    responseItems
+      .map((res) => res.profitPerYear)
+      .forEach((profit) => {
+        profit.forEach((p) => {
+          const prevVal = profitsPerYear.has(p[0])
+            ? profitsPerYear.get(p[0])
+            : 0;
+
+          profitsPerYear.set(p[0], prevVal + p[1]);
+        });
+      });
+    return profitsPerYear;
   }
 }

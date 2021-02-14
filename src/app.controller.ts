@@ -1,3 +1,5 @@
+import { WalletState } from './profit/models/wallet-state.interface';
+import { ProfitService } from './profit/profit.service';
 import {
   Controller,
   Get,
@@ -11,12 +13,17 @@ import { map, switchMap } from 'rxjs/operators';
 import { TradesResponse } from './models/trades.interface';
 import { Wallet, WalletResponse } from './models/wallet.interface';
 import { AuthHeader } from './models/auth-header.interface';
+import { WalletStateResponseItem } from './profit/models/wallet-state-response-item.interface';
+import { WalletStateResponse } from './profit/models/wallet-state-response.interface';
 
 @Controller()
 export class AppController {
   private _baseUrl = 'https://api.bitpanda.com/v1/';
 
-  constructor(private readonly _appService: AppService) {}
+  constructor(
+    private readonly _appService: AppService,
+    private _profitService: ProfitService,
+  ) {}
 
   /**
    * 1) Get wallets
@@ -28,7 +35,7 @@ export class AppController {
   @Get()
   getTrades(
     @Query() queryParams: { apiToken: string },
-  ): Observable<unknown> | null {
+  ): Observable<WalletStateResponse> {
     const apiToken = queryParams.apiToken;
 
     if (!queryParams.apiToken) {
@@ -59,12 +66,48 @@ export class AppController {
         this._appService.getTrades(tradesUrl, httpHeaders).pipe(
           map((tradesResponse) => ({
             wallets: this.filterWalletsInUse(walletResponse, tradesResponse),
-            trades: tradesResponse.data.filter(
+            trades:
+              tradesResponse.data /* .filter(
               (d) => d.attributes.cryptocoin_id === '38',
-            ),
+            ) */,
           })),
         ),
       ),
+      map((res) => {
+        const walletStates: WalletState[] = [];
+        res.wallets.forEach((w) => {
+          const tradesOfWallet = res.trades.filter(
+            (t) => t.attributes.wallet_id === w.id,
+          );
+
+          const profits = this._profitService.getProfits(tradesOfWallet);
+
+          walletStates.push(profits);
+        });
+
+        return walletStates;
+      }),
+      map((walletState) =>
+        walletState.map(
+          (state) =>
+            <WalletStateResponseItem>{
+              cryptoId: state.cryptoId,
+              amountCrypto: state.amountCrypto,
+              assets: Array.from(state.assets),
+              profitPerYear: Array.from(state.profitPerYear),
+            },
+        ),
+      ),
+      map((responseItems) => {
+        const profitsPerYear = this._appService.getProfitsForYears(
+          responseItems,
+        );
+
+        return <WalletStateResponse>{
+          items: responseItems,
+          profitsPerYear: Array.from(profitsPerYear),
+        };
+      }),
     );
   }
 

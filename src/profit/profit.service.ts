@@ -5,7 +5,11 @@ import { Crypto } from './models/crypto.interface';
 
 @Injectable()
 export class ProfitService {
-  getProfits(trades: Trade[]): WalletState {
+  getProfits(trades: Trade[]): WalletState | null {
+    if (!trades?.length) {
+      return null;
+    }
+
     const profitPerYear = new Map<number, number>();
 
     const assets = new Map<number, Crypto>();
@@ -64,8 +68,10 @@ export class ProfitService {
 
     // return profit / 100;
     return <WalletState>{
-      cryptoId: 1,
-      amountCrypto: as.map((d) => d.amount).reduce((prev, cur) => prev + cur),
+      cryptoId: Number(trades[0].attributes.cryptocoin_id),
+      amountCrypto: as
+        .map((d) => d.amount)
+        .reduce((prev, cur) => prev + cur, 0),
       profitPerYear,
       assets,
     };
