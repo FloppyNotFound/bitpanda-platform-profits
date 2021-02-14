@@ -2,7 +2,6 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { Trade } from '../models/trades.interface';
 import { ProfitService } from './profit.service';
 import { v4 as uuidv4 } from 'uuid';
-import { WalletState } from './models/wallet-state.interface';
 
 const generateTrade = (
   type: 'buy' | 'sell',
@@ -129,5 +128,7 @@ describe('ProfitService', () => {
 
     expect(result.amountCrypto).toBe(100);
     expect(result.profitPerYear.get(2020)).toBe(400);
+    expect(result.assets.get(1).amount).toBe(0);
+    expect(result.assets.get(2).amount).toBe(100);
   });
 });

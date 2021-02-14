@@ -1,19 +1,14 @@
 import { Injectable } from '@nestjs/common';
-import { Console } from 'console';
 import { Trade } from '../models/trades.interface';
 import { WalletState } from './models/wallet-state.interface';
-
-interface Crypto {
-  amount: number;
-  priceFiat: number;
-}
+import { Crypto } from './models/crypto.interface';
 
 @Injectable()
 export class ProfitService {
   getProfits(trades: Trade[]): WalletState {
     const profitsPerYear = new Map<number, number>();
 
-    const assets = new Map<string, Crypto>();
+    const assets = new Map<number, Crypto>();
 
     for (let i = trades.length - 1; i >= 0; i--) {
       const trade = trades[i];
@@ -23,7 +18,7 @@ export class ProfitService {
       const pricePerCoin = amountFiat / amountCrypto;
 
       if (trade.attributes.type === 'buy') {
-        assets.set(trade.attributes.time.unix, <Crypto>{
+        assets.set(Number(trade.attributes.time.unix), <Crypto>{
           amount: amountCrypto,
           priceFiat: amountFiat,
         });
@@ -69,6 +64,7 @@ export class ProfitService {
       cryptoId: 1,
       amountCrypto: as.map((d) => d.amount).reduce((prev, cur) => prev + cur),
       profitPerYear: profitsPerYear,
+      assets: assets,
     };
   }
 }
