@@ -12,6 +12,9 @@ export class ProfitService {
 
     for (let i = trades.length - 1; i >= 0; i--) {
       const trade = trades[i];
+      const yearOfTrade = new Date(
+        Number(trade.attributes.time.unix) * 1000,
+      ).getFullYear();
 
       const amountCrypto = Number(trade.attributes.amount_cryptocoin);
       const amountFiat = Number(trade.attributes.amount_fiat);
@@ -38,14 +41,14 @@ export class ProfitService {
           // TODO: correct price?
           const pricePerCoinOnTimeOfBuy = a.priceFiat / a.amount;
 
-          const profitOfYear = profitsPerYear.get(2020) ?? 0;
+          const profitOfYear = profitsPerYear.get(yearOfTrade) ?? 0;
           const profit =
             (profitOfYear * 100 +
               amountOfThisCoinDateToSell * pricePerCoin * 100 -
               amountOfThisCoinDateToSell * pricePerCoinOnTimeOfBuy * 100) /
             100;
 
-          profitsPerYear.set(2020, profit);
+          profitsPerYear.set(yearOfTrade, profit);
 
           a.amount -= amountOfThisCoinDateToSell;
           amountCryptosToSell -= amountOfThisCoinDateToSell;

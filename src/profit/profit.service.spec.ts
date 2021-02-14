@@ -94,41 +94,41 @@ describe('ProfitService', () => {
 
   it('should return profits, if everything was sold', () => {
     const trades: Trade[] = [
-      generateTrade('sell', 1, 100, 400, 2),
-      generateTrade('buy', 1, 100, 200, 1),
+      generateTrade('sell', 1, 100, 400, 1611935044),
+      generateTrade('buy', 1, 100, 200, 1611935043),
     ];
 
     const result = service.getProfits(trades);
 
     expect(result.amountCrypto).toBe(0);
-    expect(result.profitPerYear.get(2020)).toBe(200);
+    expect(result.profitPerYear.get(2021)).toBe(200);
   });
 
   it('should return profits with different prices of two buys, if everything was sold', () => {
     const trades: Trade[] = [
-      generateTrade('sell', 1, 200, 500, 3),
-      generateTrade('buy', 1, 100, 200, 2),
-      generateTrade('buy', 1, 100, 100, 1),
+      generateTrade('sell', 1, 200, 500, 1611935045),
+      generateTrade('buy', 1, 100, 200, 1611935044),
+      generateTrade('buy', 1, 100, 100, 1611935043),
     ];
 
     const result = service.getProfits(trades);
 
     expect(result.amountCrypto).toBe(0);
-    expect(result.profitPerYear.get(2020)).toBe(200);
+    expect(result.profitPerYear.get(2021)).toBe(200);
   });
 
   it('should return profits with different prices of two buys, if not everything was sold', () => {
     const trades: Trade[] = [
-      generateTrade('sell', 1, 100, 500, 3),
-      generateTrade('buy', 1, 100, 200, 2),
-      generateTrade('buy', 1, 100, 100, 1),
+      generateTrade('sell', 1, 100, 500, 1611935045),
+      generateTrade('buy', 1, 100, 200, 1611935044),
+      generateTrade('buy', 1, 100, 100, 1611935043),
     ];
 
     const result = service.getProfits(trades);
 
     expect(result.amountCrypto).toBe(100);
-    expect(result.profitPerYear.get(2020)).toBe(400);
-    expect(result.assets.get(1).amount).toBe(0);
-    expect(result.assets.get(2).amount).toBe(100);
+    expect(result.profitPerYear.get(2021)).toBe(400);
+    expect(result.assets.get(1611935043).amount).toBe(0);
+    expect(result.assets.get(1611935044).amount).toBe(100);
   });
 });
