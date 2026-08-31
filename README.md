@@ -1,3 +1,5 @@
+
+
 <h1>
 <p align="center"><a href="https://www.bitpanda.com/en" target="_blank">Bitpanda</a>  Platform Profits Calculator</p>
 </h1>
@@ -9,7 +11,7 @@
 
 ## Description
 
-[Bitpanda Platform](https://developers.bitpanda.com/platform/) Profits is a tool for calculating profits and amount of avalable assets by using the FIFO method (first in, first out).
+[Bitpanda Platform](https://developers.bitpanda.com/platform/) Profits is a tool for calculating profits and amount of available assets by using the FIFO method (first in, first out).
 
 Transactions done after holding a crypto for more than one year are tax free in Germany. This is respected within the app.
 
